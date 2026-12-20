@@ -53,7 +53,7 @@ jobs:
             -t care-guide-service:ci .
 
       - name: Vulnerability scan (Trivy, fail on CRITICAL)
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: care-guide-service:ci
           format: table
