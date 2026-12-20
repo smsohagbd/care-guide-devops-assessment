@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.coverage
+htmlcov/
+.env
+*.zip
+health_log.txt
+terraform/.terraform/
+terraform/*.tfstate
+terraform/*.tfstate.*
+terraform/backend.hcl
+k8s/secret.yaml
+COMMIT-PLAN.md
+BANGLA-SUMMARY.md
+বাংলা-গাইড.md
