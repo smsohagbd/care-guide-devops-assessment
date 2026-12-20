@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: care-guide-app
+  namespace: care-guide
+  labels:
+    app: care-guide-app
+spec:
+  type: ClusterIP
+  selector:
+    app: care-guide-app
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

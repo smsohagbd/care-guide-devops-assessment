@@ -1,0 +1,21 @@
+# Requires an ingress controller (kind: install ingress-nginx first,
+# see README). Without one, use the documented port-forward alternative:
+#   kubectl -n care-guide port-forward svc/care-guide-app 8080:80
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: care-guide-app
+  namespace: care-guide
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: care-guide.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: care-guide-app
+                port:
+                  name: http
