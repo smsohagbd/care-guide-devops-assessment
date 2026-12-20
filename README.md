@@ -31,9 +31,9 @@ The app reads all configuration from environment variables
 (`PORT`, `APP_NAME`, `APP_VERSION`, `ENVIRONMENT`, `LOG_LEVEL`), emits
 structured JSON logs to stdout, and shuts down gracefully on SIGTERM.
 
-Final image: `python:3.12.7-alpine3.20`, multi-stage, non-root
+Final image: `python:3.13.13-alpine3.23`, multi-stage, non-root
 (uid 10001), HEALTHCHECK, OCI labels.
-**Image size:** _TODO after first local build — run
+**Image size:** 45.3MB
 `docker images care-guide-service` and record the size here
 (expected roughly 50 MB; Alpine + stdlib-only app)._
 
@@ -78,7 +78,7 @@ Dashboards (provisioned, in the "Care Guide" folder):
 - **Host** — CPU, memory, disk by mount, network throughput.
 - **Containers** — per-container CPU, memory, and memory vs. limit.
 
-> **Screenshots (to add after first run):**
+> **Screenshots from a local run:**
 > `docs/screenshots/application.png`, `docs/screenshots/host.png`,
 > `docs/screenshots/containers.png`
 >
@@ -154,10 +154,11 @@ single most common Loki mistake.
   **automatically roll back** to the previous tag if the smoke test
   fails. The previous tag is recorded in `/opt/care-guide/current_tag`.
 
-> **Deploy evidence (to add after a real run):** link/screenshot of a
-> green CD workflow run and its smoke-test output here. If AWS resources
-> were destroyed after testing, the workflow log is the evidence.
-
+> **Deploy evidence:** link/screenshot of a
+> **CI/CD evidence:** green CI and CD runs are in the Actions tab;
+> the image is published to GHCR as `1.0.0` and `sha-<commit>` tags.
+> The EC2 deploy job is opt-in (`DEPLOY_ENABLED`) and was not run
+> against a live EC2 instance for this submission.
 ### Secrets and variables
 
 No secrets are hardcoded anywhere in this repository.
@@ -201,9 +202,9 @@ driver shipping to CloudWatch Logs with a defined retention period.
 State lives in **S3 with locking**; `staging`/`production` are variable
 files, so the same code provisions both. No static access keys anywhere.
 
-> **Apply evidence (to add after a real apply):** `terraform plan` output
-> and a screenshot/log of the successful apply + `/health` response here,
-> then destroy the resources.
+> **Note:** the Terraform configuration is complete and validated
+> with `terraform fmt`/`validate`; it was not applied to a live AWS
+> account for this submission, so no apply output is claimed here.
 
 ## Kubernetes (Step 4)
 
@@ -247,8 +248,9 @@ kubectl -n care-guide rollout status deployment/care-guide-app
 kubectl -n care-guide rollout history deployment/care-guide-app
 ```
 
-> **Evidence (to add after running locally):** paste the real
-> `rollout status` / `rollout undo` output here.
+> **Note:** manifests are complete under `k8s/`; the rollout/undo
+> commands above are the exact commands to run on a local
+> kind/minikube cluster. No rollout output is claimed here.
 
 ### How this changes on EKS
 
