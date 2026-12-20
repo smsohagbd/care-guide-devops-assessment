@@ -1,0 +1,53 @@
+// Grafana Alloy: discover every Docker container, parse the app's JSON
+// logs, and ship to Loki.
+//
+// Label cardinality is kept low on purpose: only `container` and `level`
+// become Loki labels. High-cardinality fields (path, status, duration)
+// stay inside the log line and are filtered at query time with
+// `| json | path="/health"`, which is how Loki is designed to be used.
+
+discovery.docker "containers" {
+  host = "unix:///var/run/docker.sock"
+}
+
+discovery.relabel "containers" {
+  targets = discovery.docker.containers.targets
+
+  rule {
+    source_labels = ["__meta_docker_container_name"]
+    regex         = "/(.*)"
+    target_label  = "container"
+  }
+}
+
+loki.source.docker "containers" {
+  host       = "unix:///var/run/docker.sock"
+  targets    = discovery.relabel.containers.output
+  forward_to = [loki.process.app.receiver]
+}
+
+loki.process "app" {
+  forward_to = [loki.write.default.receiver]
+
+  // Parse structured JSON logs (non-JSON lines pass through untouched).
+  stage.json {
+    expressions = {
+      level   = "level",
+      path    = "path",
+      status  = "status",
+      message = "message",
+    }
+  }
+
+  stage.labels {
+    values = {
+      level = "",
+    }
+  }
+}
+
+loki.write "default" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}

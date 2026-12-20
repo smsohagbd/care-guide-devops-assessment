@@ -1,0 +1,58 @@
+# Alert rules. Threshold reasoning is documented in the README
+# ("Alerting" section); in short: page on symptoms users feel
+# (app down, errors), warn early on slow-burn resource exhaustion.
+groups:
+  - name: care-guide-alerts
+    rules:
+      - alert: AppInstanceDown
+        expr: up{job="care-guide-app"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Care Guide app is down"
+          description: "Prometheus cannot scrape the app /metrics for 1m. Users are affected now, so this pages immediately after a short flap guard."
+
+      - alert: HighErrorRate
+        expr: |
+          sum(rate(http_errors_total[5m]))
+            / clamp_min(sum(rate(http_requests_total[5m])), 0.001) > 0.05
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "HTTP error rate above 5% for 5m"
+          description: "5% of requests failing is user-visible but not total outage; 5m window avoids paging on a single bad deploy blip."
+
+      - alert: HostDiskUsageHigh
+        expr: |
+          100 - (node_filesystem_avail_bytes{fstype!~"tmpfs|overlay"}
+                 / node_filesystem_size_bytes{fstype!~"tmpfs|overlay"} * 100) > 80
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Host disk usage above 80%"
+          description: "80% leaves time to clean logs/images before writes fail at 100%; 10m 'for' ignores transient build artifacts."
+
+      - alert: ContainerMemoryNearLimit
+        expr: |
+          container_memory_working_set_bytes{name!=""}
+            / container_spec_memory_limit_bytes{name!=""} > 0.85
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Container memory above 85% of its limit"
+          description: "At 85% the next traffic spike risks an OOMKill; 5m sustained means it is a trend, not a momentary spike."
+
+      - alert: HighRequestLatencyP95
+        expr: |
+          histogram_quantile(0.95,
+            sum(rate(http_request_duration_seconds_bucket[5m])) by (le)) > 0.5
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "p95 latency above 500ms for 5m"
+          description: "This service normally answers in milliseconds; p95 over 500ms sustained means a real slowdown users will feel."
