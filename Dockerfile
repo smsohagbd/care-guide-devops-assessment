@@ -1,12 +1,12 @@
 # syntax=docker/dockerfile:1
 # Multi-stage build: stage 1 validates the source, stage 2 is a minimal
 # Alpine runtime with no build tools and no pip dependencies.
-FROM python:3.12.7-alpine3.20 AS build
+FROM python:3.13.13-alpine3.23 AS build
 WORKDIR /build
 COPY app/ ./app/
 RUN python -m py_compile app/main.py
 
-FROM python:3.12.7-alpine3.20
+FROM python:3.13.13-alpine3.23
 ARG APP_VERSION=1.0.0
 ARG VCS_REF=unknown
 LABEL org.opencontainers.image.title="care-guide-service" \
