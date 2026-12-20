@@ -1,0 +1,9 @@
+[Unit]
+Description=System health check (Care Guide assessment)
+After=network.target
+
+[Service]
+Type=oneshot
+ExecStart=/opt/care-guide/scripts/system_health.sh --log /var/log/care-guide/health_log.txt
+# Exit 1 (warning) / 2 (critical) show up as a failed unit, which is the
+# point: `systemctl status system-health` and journald carry the result.
