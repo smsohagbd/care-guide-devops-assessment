@@ -1,0 +1,7 @@
+environment      = "staging"
+instance_type    = "t3.micro"
+app_image        = "ghcr.io/smsohagbd/care-guide-service:1.0.0"
+app_ingress_cidr = "0.0.0.0/0"
+# ssh_ingress_cidr = "203.0.113.10/32"  # your IP only, if you need SSH
+# key_name         = "my-keypair"
+log_retention_days = 7

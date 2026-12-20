@@ -1,0 +1,28 @@
+#!/bin/bash
+# Bootstrap: install Docker, run the app container, ship logs to CloudWatch.
+set -euxo pipefail
+
+dnf update -y
+dnf install -y docker
+systemctl enable --now docker
+usermod -aG docker ec2-user || true
+
+mkdir -p /opt/care-guide
+docker pull "${app_image}"
+docker rm -f care-guide-app 2>/dev/null || true
+docker run -d \
+  --name care-guide-app \
+  --restart unless-stopped \
+  --read-only --tmpfs /tmp --cap-drop ALL \
+  --security-opt no-new-privileges \
+  -p "${app_port}:${app_port}" \
+  -e PORT="${app_port}" \
+  -e ENVIRONMENT="${env_name}" \
+  --log-driver=awslogs \
+  --log-opt awslogs-region="${aws_region}" \
+  --log-opt awslogs-group="${log_group}" \
+  --log-opt awslogs-create-group=false \
+  "${app_image}"
+
+# Record the running tag so the CD pipeline can roll back to it.
+echo "${app_image}" | sed 's/.*://' > /opt/care-guide/current_tag

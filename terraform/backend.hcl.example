@@ -1,0 +1,10 @@
+# Copy to backend.hcl (git-ignored), fill in your bucket, then:
+#   terraform init -backend-config=backend.hcl
+# The bucket must exist first (create it once, versioning enabled).
+# use_lockfile uses S3 native locking (Terraform >= 1.9); on older
+# Terraform, replace it with dynamodb_table = "terraform-locks".
+bucket       = "my-terraform-state-bucket"
+key          = "care-guide/terraform.tfstate"
+region       = "ap-southeast-1"
+encrypt      = true
+use_lockfile = true
